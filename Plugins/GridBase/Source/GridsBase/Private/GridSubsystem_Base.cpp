@@ -23,7 +23,8 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 		Cells.Emplace(Coords, FGridCell_Base(Coords));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized grid with %d cells."), Cells.Num());
+	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized grid with %d cells."), Cells.Num())
+	SetCellsOccupancy(InWorld);
 	DebugGrid(InWorld);
 }
 
@@ -56,7 +57,12 @@ void UGridSubsystem_Base::DebugGrid(UWorld& InWorld) const
 		FVector Extents = FVector(95.f, 95.f, 10.f) / 2;
 		FColor BoxColor = Cell.IsEmpty() ? FColor::Green : FColor::Red;
 		
+		if (!Cell.IsEmpty())
+		{
+			UE_LOG(LogTemp, Log, TEXT("Cell %s is occupied"), *Coords.ToString());
+		}
 		DrawDebugBox(&InWorld, WorldLocation, Extents, BoxColor, true);
 		DrawDebugString(&InWorld, WorldLocation, *Coords.ToString());
+		
 	}
 }
