@@ -13,6 +13,10 @@ struct GRIDSBASE_API FGridCell_Base
 	FGridCell_Base() = default;
 	FGridCell_Base(FIntPoint InCoords) : Coords(InCoords), X(Coords.X), Y(Coords.Y) {};
 	
+	bool IsEmpty() const {
+		return Occupant == nullptr;
+	}
+	
 	UPROPERTY()
 	FIntPoint Coords;
 	

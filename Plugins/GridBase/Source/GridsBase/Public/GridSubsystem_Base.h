@@ -19,6 +19,7 @@ protected:
 private:
 	UPROPERTY()
 	TMap<FIntPoint, FGridCell_Base> Cells;
-	
-	void DebugGrid() const;
+
+	void SetCellsOccupancy(UWorld& InWorld);	
+	void DebugGrid(UWorld& InWorld) const;
 };
