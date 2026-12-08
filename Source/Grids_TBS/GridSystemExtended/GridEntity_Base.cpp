@@ -1,4 +1,6 @@
 #include "GridEntity_Base.h"
+
+#include "GridSubsystem_Base.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Grid_Base.h"
@@ -34,3 +36,41 @@ void AGridEntity_Base::PostEditMove(const bool bFinished)
 	}
 }
 #endif
+
+void AGridEntity_Base::BeginMove(FIntPoint Target)
+{
+	if (bIsMoving) { return; }
+	
+	FVector MoveStartLocation = GetActorLocation();
+	FVector MoveTargetLocation = AGrid_Base::FindInWorld(GetWorld())->CellToWorld(Target);
+	bIsMoving = true;
+	MoveAlpha = 0.f;
+	SetActorTickEnabled(true);
+}
+
+void AGridEntity_Base::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	
+	if (bIsMoving)
+	{
+		MoveAlpha += DeltaTime / FMath::Max(0.5f, KINDA_SMALL_NUMBER);
+
+		if (MoveAlpha >= 1.f)
+		{
+			SetActorLocation(TargetPosition);
+			CompleteMove();
+		}
+		else
+		{
+			SetActorLocation(FMath::Lerp(MoveStartLocation, MoveTargetLocation, MoveAlpha));
+		}
+	}
+}
+
+void AGridEntity_Base::CompleteMove()
+{
+	bIsMoving = false;
+	SetActorTickEnabled(false);
+	UGridSubsystem_Base::UpdateGrid();
+}

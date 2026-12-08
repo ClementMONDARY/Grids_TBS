@@ -1,10 +1,14 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 #include "GridPlayerController.h"
+
+#include "EngineUtils.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "GridSubsystem_Base.h"
 #include "Grid_Base.h"
 #include "InputActionValue.h"
+#include "PlayerEntity.h"
 
 void AGridPlayerController::BeginPlay()
 {
@@ -12,7 +16,6 @@ void AGridPlayerController::BeginPlay()
 
 	bAutoManageActiveCameraTarget = false;
 	
-	//todo get subsystem's grid reference instead : 
 	SetViewTarget(AGrid_Base::FindInWorld(GetWorld()));
 	
 	if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
@@ -29,7 +32,14 @@ void AGridPlayerController::SetupInputComponent()
 
 void AGridPlayerController::OnMove(const FInputActionValue& Value)
 {
+	UWorld* World = GetWorld();
+	UGridSubsystem_Base* GridController = World->GetSubsystem<UGridSubsystem_Base>();
+	
 	FVector2D MoveDirection = Value.Get<FVector2D>();
-	//todo
+	for (APlayerEntity PlayerEntity : UGridSubsystem_Base::PlayerEntities)
+	{
+		GridController->TryMoveEntity(PlayerEntity, MoveDirection);
+	}
+
 	UE_LOG(LogTemp, Log, TEXT("Direction : %s"), *MoveDirection.ToString());
 }

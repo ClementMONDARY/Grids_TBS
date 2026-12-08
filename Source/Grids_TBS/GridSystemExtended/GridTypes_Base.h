@@ -6,7 +6,7 @@
 class AGridEntity_Base;
 
 USTRUCT()
-struct GRIDSBASE_API FGridCell_Base
+struct GRIDS_TBS_API FGridCell_Base
 {
 	GENERATED_BODY()
 	

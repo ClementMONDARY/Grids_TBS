@@ -7,7 +7,7 @@
 class UStaticMeshComponent;
 
 UCLASS()
-class GRIDSBASE_API AOccupiableCell_Base : public AActor
+class GRIDS_TBS_API AOccupiableCell_Base : public AActor
 {
 	GENERATED_BODY()
 

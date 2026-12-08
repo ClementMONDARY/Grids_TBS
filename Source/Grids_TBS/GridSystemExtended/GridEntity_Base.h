@@ -7,7 +7,7 @@
 class UStaticMeshComponent;
 
 UCLASS()
-class GRIDSBASE_API AGridEntity_Base : public AActor
+class GRIDS_TBS_API AGridEntity_Base : public AActor
 {
 	GENERATED_BODY()
 
@@ -19,6 +19,19 @@ public:
 #endif
 
 protected:
+	bool bIsMoving = false;
+	bool bIsPlayer = false;
+	FVector TargetPosition;
+	
+	
+	float MoveAlpha = 0.f;
+	FVector MoveStartLocation;
+	FVector MoveTargetLocation;
+	
+	void BeginMove(FIntPoint Target);
+	virtual void Tick(float DeltaTime) override;
+	void CompleteMove();
+	
 	UPROPERTY(VisibleAnywhere, Category = "Grid")
 	TObjectPtr<USceneComponent> Root;
 

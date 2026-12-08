@@ -24,8 +24,7 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized grid with %d cells."), Cells.Num())
-	SetCellsOccupancy(InWorld);
-	DebugGrid(InWorld);
+	UpdateGrid();
 }
 
 void UGridSubsystem_Base::SetCellsOccupancy(UWorld& InWorld)
@@ -35,6 +34,7 @@ void UGridSubsystem_Base::SetCellsOccupancy(UWorld& InWorld)
 		FIntPoint Coords = AGrid_Base::FindInWorld(&InWorld)->WorldToCell(Entity->GetActorLocation());
 		if (FGridCell_Base* Cell = Cells.Find(Coords); Cell && Cell->IsEmpty())
 		{
+			
 			Cell->Occupant = Entity;
 		}
 		else
@@ -64,5 +64,34 @@ void UGridSubsystem_Base::DebugGrid(UWorld& InWorld) const
 		DrawDebugBox(&InWorld, WorldLocation, Extents, BoxColor, true);
 		DrawDebugString(&InWorld, WorldLocation, *Coords.ToString());
 		
+	}
+}
+
+FIntPoint UGridSubsystem_Base::GetEntityCell(AGridEntity_Base* Entity) const
+{
+	return AGrid_Base::FindInWorld(GetWorld())->WorldToCell(Entity->GetActorLocation());
+}
+
+void UGridSubsystem_Base::UpdateGrid()
+{
+	UWorld* World = GetWorld();
+	SetCellsOccupancy(*World);
+	DebugGrid(*World);
+}
+
+bool UGridSubsystem_Base::TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction)
+{
+	UWorld* World = GetWorld();
+	AGrid_Base* Grid = AGrid_Base::FindInWorld(World);
+	
+	if (FGridCell_Base* Cell = GetEntityCell(Entity); Cell && Cell->IsEmpty())
+	{
+		UpdateGrid();
+		Entity->BeginMove()
+		return true;
+	}
+	else
+	{
+		return false;
 	}
 }

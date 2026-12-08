@@ -7,7 +7,7 @@
 class UCameraComponent;
 
 UCLASS()
-class GRIDSBASE_API AGrid_Base : public AActor
+class GRIDS_TBS_API AGrid_Base : public AActor
 {
 	GENERATED_BODY()
 
