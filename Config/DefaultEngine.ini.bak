@@ -13,7 +13,7 @@ r.GenerateMeshDistanceFields=True
 r.DynamicGlobalIlluminationMethod=1
 
 r.ReflectionMethod=1
-
+v
 r.SkinCache.CompileShaders=True
 
 r.RayTracing=True

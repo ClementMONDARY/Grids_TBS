@@ -14,7 +14,6 @@ class GRIDS_TBS_API UGridSubsystem_Base : public UWorldSubsystem
 public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	bool TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction);
-	void UpdateGrid();
 	
 	UPROPERTY()
 	TArray<TObjectPtr<APlayerEntity>> PlayerEntities;

@@ -55,7 +55,7 @@ void AGridEntity_Base::Tick(float DeltaTime)
 	
 	if (bIsMoving)
 	{
-		MoveAlpha += DeltaTime / FMath::Max(0.5f, KINDA_SMALL_NUMBER);
+		MoveAlpha += DeltaTime / FMath::Max(MoveDuration, KINDA_SMALL_NUMBER);
 
 		if (MoveAlpha >= 1.f)
 		{

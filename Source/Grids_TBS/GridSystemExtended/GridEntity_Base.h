@@ -15,7 +15,7 @@ public:
 	AGridEntity_Base();
 	void BeginMove(FIntPoint Target);
 	virtual void Tick(float DeltaTime) override;
-
+	
 #if WITH_EDITOR
 	virtual void PostEditMove(bool bFinished) override;
 #endif
@@ -35,4 +35,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Grid")
 	TObjectPtr<UStaticMeshComponent> Mesh;
+	
+	UPROPERTY(EditAnywhere, Category = "Grid", meta = (ClampMin = "0", Units = "Seconds"))
+	float MoveDuration = 0.5f;
 };
