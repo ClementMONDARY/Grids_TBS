@@ -24,6 +24,7 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 	}
 	
 	PlayerEntities.Empty();
+	PossessedPlayer = nullptr;
 	for (AGridEntity_Base* Entity : TActorRange<AGridEntity_Base>(&InWorld))
 	{
 		if (APlayerEntity* Player = Cast<APlayerEntity>(Entity))
@@ -31,6 +32,10 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 			PlayerEntities.Add(Player);
 		}
 	}
+	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized %d players on board."), PlayerEntities.Num())
+	
+	if (!PlayerEntities.IsEmpty()) { PossessedPlayer = PlayerEntities[0]; }
+	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: currently possessed player : %s."), *PossessedPlayer->GetActorNameOrLabel());
 
 	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized grid with %d cells."), Cells.Num())
 	DebugGrid(InWorld);
@@ -86,7 +91,7 @@ FIntPoint UGridSubsystem_Base::GetEntityCell(AGridEntity_Base* Entity) const
 
 bool UGridSubsystem_Base::TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction)
 {
-	if (!Entity || Entity->IsMoving()) { return false; }
+	if (!Entity || Entity->IsMoving() || !PossessedPlayer) { return false; }
 	
 	const FIntPoint FromCoords = GetEntityCell(Entity);
 	const FIntPoint Offset(FMath::RoundToInt32(Direction.Y), FMath::RoundToInt32(Direction.X));
@@ -102,5 +107,21 @@ bool UGridSubsystem_Base::TryMoveEntity(AGridEntity_Base* Entity, FVector2D Dire
 	ToCell->Occupant = Entity;
 	DebugGrid(*GetWorld());
 	Entity->BeginMove(ToCoords);
+	return true;
+}
+
+bool UGridSubsystem_Base::TrySwapPlayer()
+{
+	if (!PossessedPlayer) { return false;}
+	
+	const int32 FoundIndex = PlayerEntities.IndexOfByKey(PossessedPlayer);
+	if (FoundIndex == INDEX_NONE || PlayerEntities.IsEmpty()) { return false; }
+	
+	const int32 NextIndex = (FoundIndex + 1) % PlayerEntities.Num();
+	APlayerEntity* NextPlayer = PlayerEntities[NextIndex];
+	if (NextPlayer == PossessedPlayer) { return false; }
+	
+	PossessedPlayer = NextPlayer;
+	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: newly possessed player : %s."), *PossessedPlayer->GetActorNameOrLabel());
 	return true;
 }

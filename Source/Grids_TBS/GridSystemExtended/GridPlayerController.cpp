@@ -28,6 +28,7 @@ void AGridPlayerController::SetupInputComponent()
 	auto* Input = CastChecked<UEnhancedInputComponent>(InputComponent);
 	//Bind actions 
 	Input->BindAction(MoveAction, ETriggerEvent::Started, this, &AGridPlayerController::OnMove);
+	Input->BindAction(SwapAction, ETriggerEvent::Started, this, &AGridPlayerController::OnSwap);
 }
 
 void AGridPlayerController::OnMove(const FInputActionValue& Value)
@@ -36,10 +37,16 @@ void AGridPlayerController::OnMove(const FInputActionValue& Value)
 	UGridSubsystem_Base* GridController = World->GetSubsystem<UGridSubsystem_Base>();
 	
 	FVector2D MoveDirection = Value.Get<FVector2D>();
-	for (APlayerEntity* PlayerEntity : GridController->PlayerEntities)
-	{
-		GridController->TryMoveEntity(PlayerEntity, MoveDirection);
-	}
+	
+	GridController->TryMoveEntity(GridController->PossessedPlayer, MoveDirection);
 
 	UE_LOG(LogTemp, Log, TEXT("Direction : %s"), *MoveDirection.ToString());
+}
+
+void AGridPlayerController::OnSwap()
+{
+	UWorld* World = GetWorld();
+	UGridSubsystem_Base* GridController = World->GetSubsystem<UGridSubsystem_Base>();
+
+	GridController->TrySwapPlayer();
 }

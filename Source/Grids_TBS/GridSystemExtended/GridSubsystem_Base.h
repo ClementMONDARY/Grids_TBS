@@ -14,9 +14,13 @@ class GRIDS_TBS_API UGridSubsystem_Base : public UWorldSubsystem
 public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	bool TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction);
+	bool TrySwapPlayer();
 	
 	UPROPERTY()
 	TArray<TObjectPtr<APlayerEntity>> PlayerEntities;
+	
+	UPROPERTY()
+	APlayerEntity* PossessedPlayer;
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
