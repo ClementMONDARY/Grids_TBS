@@ -15,6 +15,7 @@ public:
 	AGridEntity_Base();
 	void BeginMove(FIntPoint Target);
 	virtual void Tick(float DeltaTime) override;
+	bool IsMoving() const { return bIsMoving; }
 	
 #if WITH_EDITOR
 	virtual void PostEditMove(bool bFinished) override;

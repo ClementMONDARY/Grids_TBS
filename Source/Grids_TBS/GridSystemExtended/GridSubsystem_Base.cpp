@@ -86,6 +86,8 @@ FIntPoint UGridSubsystem_Base::GetEntityCell(AGridEntity_Base* Entity) const
 
 bool UGridSubsystem_Base::TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction)
 {
+	if (!Entity || Entity->IsMoving()) { return false; }
+	
 	const FIntPoint FromCoords = GetEntityCell(Entity);
 	const FIntPoint Offset(FMath::RoundToInt32(Direction.Y), FMath::RoundToInt32(Direction.X));
 	if (Offset == FIntPoint::ZeroValue || (Offset.X != 0 && Offset.Y != 0))	{ return false;	}
