@@ -22,6 +22,15 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 		FIntPoint Coords = AGrid_Base::FindInWorld(&InWorld)->WorldToCell(OccupiableCell->GetActorLocation());
 		Cells.Emplace(Coords, FGridCell_Base(Coords));
 	}
+	
+	PlayerEntities.Empty();
+	for (AGridEntity_Base* Entity : TActorRange<AGridEntity_Base>(&InWorld))
+	{
+		if (APlayerEntity* Player = Cast<APlayerEntity>(Entity))
+		{
+			PlayerEntities.Add(Player);
+		}
+	}
 
 	UE_LOG(LogTemp, Log, TEXT("GridSubsystem: initialized grid with %d cells."), Cells.Num())
 	UpdateGrid();
@@ -29,7 +38,7 @@ void UGridSubsystem_Base::OnWorldBeginPlay(UWorld& InWorld)
 
 void UGridSubsystem_Base::SetCellsOccupancy(UWorld& InWorld)
 {
-	for (auto* Entity: TActorRange<AGridEntity_Base>(&InWorld))
+	for (AGridEntity_Base* Entity: TActorRange<AGridEntity_Base>(&InWorld))
 	{
 		FIntPoint Coords = AGrid_Base::FindInWorld(&InWorld)->WorldToCell(Entity->GetActorLocation());
 		if (FGridCell_Base* Cell = Cells.Find(Coords); Cell && Cell->IsEmpty())
@@ -48,6 +57,8 @@ void UGridSubsystem_Base::DebugGrid(UWorld& InWorld) const
 {
 	UWorld* World = GetWorld();
 	AGrid_Base* Grid = AGrid_Base::FindInWorld(World);
+	
+	FlushPersistentDebugLines(World);
 	
 	for (auto& Pair : Cells)
 	{
@@ -81,17 +92,18 @@ void UGridSubsystem_Base::UpdateGrid()
 
 bool UGridSubsystem_Base::TryMoveEntity(AGridEntity_Base* Entity, FVector2D Direction)
 {
-	UWorld* World = GetWorld();
-	AGrid_Base* Grid = AGrid_Base::FindInWorld(World);
+	const FIntPoint FromCoords = GetEntityCell(Entity);
+	const FIntPoint Offset(FMath::RoundToInt32(Direction.Y), FMath::RoundToInt32(Direction.X));
+	if (Offset == FIntPoint::ZeroValue || (Offset.X != 0 && Offset.Y != 0))	{ return false;	}
+	const FIntPoint ToCoords = FromCoords + Offset;
 	
-	if (FGridCell_Base* Cell = GetEntityCell(Entity); Cell && Cell->IsEmpty())
-	{
-		UpdateGrid();
-		Entity->BeginMove()
-		return true;
-	}
-	else
-	{
-		return false;
-	}
+	FGridCell_Base* FromCell = Cells.Find(FromCoords);
+	FGridCell_Base* ToCell   = Cells.Find(ToCoords);
+	if (!FromCell || !ToCell || !ToCell->IsEmpty()) { return false;	}
+	
+	FromCell->Occupant = nullptr;
+	ToCell->Occupant = Entity;
+	Entity->BeginMove(ToCoords);
+	DebugGrid(*GetWorld());
+	return true;
 }

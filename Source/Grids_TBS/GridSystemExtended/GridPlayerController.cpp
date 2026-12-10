@@ -36,7 +36,7 @@ void AGridPlayerController::OnMove(const FInputActionValue& Value)
 	UGridSubsystem_Base* GridController = World->GetSubsystem<UGridSubsystem_Base>();
 	
 	FVector2D MoveDirection = Value.Get<FVector2D>();
-	for (APlayerEntity PlayerEntity : UGridSubsystem_Base::PlayerEntities)
+	for (APlayerEntity* PlayerEntity : GridController->PlayerEntities)
 	{
 		GridController->TryMoveEntity(PlayerEntity, MoveDirection);
 	}

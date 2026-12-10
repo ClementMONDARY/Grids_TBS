@@ -13,6 +13,8 @@ class GRIDS_TBS_API AGridEntity_Base : public AActor
 
 public:
 	AGridEntity_Base();
+	void BeginMove(FIntPoint Target);
+	virtual void Tick(float DeltaTime) override;
 
 #if WITH_EDITOR
 	virtual void PostEditMove(bool bFinished) override;
@@ -20,16 +22,12 @@ public:
 
 protected:
 	bool bIsMoving = false;
-	bool bIsPlayer = false;
 	FVector TargetPosition;
-	
 	
 	float MoveAlpha = 0.f;
 	FVector MoveStartLocation;
 	FVector MoveTargetLocation;
 	
-	void BeginMove(FIntPoint Target);
-	virtual void Tick(float DeltaTime) override;
 	void CompleteMove();
 	
 	UPROPERTY(VisibleAnywhere, Category = "Grid")

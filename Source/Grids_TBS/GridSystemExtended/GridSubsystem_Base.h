@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "GridTypes_Base.h"
+#include "PlayerEntity.h"
 #include "GridSubsystem_Base.generated.h"
 
 UCLASS()

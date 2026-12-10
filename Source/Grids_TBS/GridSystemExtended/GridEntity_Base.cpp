@@ -8,7 +8,8 @@
 
 AGridEntity_Base::AGridEntity_Base()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
@@ -41,8 +42,8 @@ void AGridEntity_Base::BeginMove(FIntPoint Target)
 {
 	if (bIsMoving) { return; }
 	
-	FVector MoveStartLocation = GetActorLocation();
-	FVector MoveTargetLocation = AGrid_Base::FindInWorld(GetWorld())->CellToWorld(Target);
+	MoveStartLocation = GetActorLocation();
+	MoveTargetLocation = AGrid_Base::FindInWorld(GetWorld())->CellToWorld(Target);
 	bIsMoving = true;
 	MoveAlpha = 0.f;
 	SetActorTickEnabled(true);
@@ -58,7 +59,7 @@ void AGridEntity_Base::Tick(float DeltaTime)
 
 		if (MoveAlpha >= 1.f)
 		{
-			SetActorLocation(TargetPosition);
+			SetActorLocation(MoveTargetLocation);
 			CompleteMove();
 		}
 		else
@@ -72,5 +73,4 @@ void AGridEntity_Base::CompleteMove()
 {
 	bIsMoving = false;
 	SetActorTickEnabled(false);
-	UGridSubsystem_Base::UpdateGrid();
 }
